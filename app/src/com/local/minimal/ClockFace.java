@@ -51,12 +51,12 @@ final class ClockFace extends LinearLayout {
         agenda.removeAllViews();
         List<Events.Event> next = Events.upcoming(getContext(), 3);
         if (next.isEmpty()) return;
-        agenda.addView(Ui.label(getContext(), "Up next"));
+        agenda.addView(Ui.label(getContext(), Lang.t("Up next", "Berikutnya")));
         java.text.DateFormat f = DateFormat.getTimeFormat(getContext());
         for (Events.Event e : next) {
             LinearLayout row = new LinearLayout(getContext());
             row.setPadding(0, Ui.dp(getContext(), 8), 0, 0);
-            TextView when = Ui.text(getContext(), e.allDay ? "All day" : f.format(e.begin), 15, 400, Ui.MUTED);
+            TextView when = Ui.text(getContext(), e.allDay ? Lang.t("All day", "Seharian") : f.format(e.begin), 15, 400, Ui.MUTED);
             when.setMinWidth(Ui.dp(getContext(), 72));
             row.addView(when);
             TextView what = Ui.text(getContext(), e.title, 15, 400, Ui.SOFT);

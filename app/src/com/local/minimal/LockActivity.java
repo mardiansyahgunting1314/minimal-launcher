@@ -53,7 +53,7 @@ public final class LockActivity extends Activity {
         face = new ClockFace(this);
         root.addView(face, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP));
-        TextView hint = Ui.label(this, "Swipe up to unlock");
+        TextView hint = Ui.label(this, Lang.t("Swipe up to unlock", "Geser ke atas untuk membuka"));
         hint.setGravity(Gravity.CENTER_HORIZONTAL);
         root.addView(hint, new FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM));

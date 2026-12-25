@@ -13,23 +13,31 @@ import android.net.Uri;
 final class Essentials {
     static final class Item {
         final String name;
-        final String description;
+        private final String english, indonesian;
         final String packageName;
         final String url;
-        Item(String name, String description, String packageName, String url) {
+        Item(String name, String english, String indonesian, String packageName, String url) {
             this.name = name;
-            this.description = description;
+            this.english = english;
+            this.indonesian = indonesian;
             this.packageName = packageName;
             this.url = url;
+        }
+
+        String description() {
+            return Lang.t(english, indonesian);
         }
     }
 
     static final Item[] ITEMS = {
         new Item("Brave", "Private browser with built-in ad blocking",
+            "Browser privat dengan pemblokir iklan",
             "com.brave.browser", "market://details?id=com.brave.browser"),
         new Item("F-Droid", "Catalogue of free and open-source apps",
+            "Katalog aplikasi gratis dan open source",
             "org.fdroid.fdroid", "https://f-droid.org/"),
         new Item("FUTO Keyboard", "Offline keyboard with voice input",
+            "Keyboard offline dengan input suara",
             "org.futo.inputmethod.latin", "https://keyboard.futo.org/"),
     };
 

@@ -25,6 +25,9 @@ public final class LockService extends Service {
     static final String KEY_ENABLED = "lock_screen";
     private static final String CHANNEL = "lock";
 
+    /** Language of the notification on show. */
+    private boolean indonesian;
+
     private final BroadcastReceiver screenOff = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
             showLockScreen();
@@ -58,15 +61,7 @@ public final class LockService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
-        NotificationManager nm = getSystemService(NotificationManager.class);
-        nm.createNotificationChannel(new NotificationChannel(CHANNEL, "Lock screen",
-            NotificationManager.IMPORTANCE_MIN));
-        Notification n = new Notification.Builder(this, CHANNEL)
-            .setSmallIcon(getApplicationInfo().icon)
-            .setContentTitle("Lock screen is on")
-            .setContentText("Turn it off in Launcher settings")
-            .setOngoing(true)
-            .build();
+        Notification n = notification();
         try {
             if (Build.VERSION.SDK_INT >= 34) {
                 startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
@@ -80,9 +75,24 @@ public final class LockService extends Service {
         registerReceiver(screenOff, new IntentFilter(Intent.ACTION_SCREEN_OFF));
     }
 
+    private Notification notification() {
+        indonesian = Lang.isIndonesian();
+        getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel(CHANNEL,
+            Lang.t("Lock screen", "Layar kunci"), NotificationManager.IMPORTANCE_MIN));
+        return new Notification.Builder(this, CHANNEL)
+            .setSmallIcon(getResources().getIdentifier("ic_notification", "drawable", getPackageName()))
+            .setContentTitle(Lang.t("Lock screen is on", "Layar kunci aktif"))
+            .setContentText(Lang.t("Turn it off in Launcher settings", "Matikan di Pengaturan launcher"))
+            .setOngoing(true)
+            .build();
+    }
+
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (!enabled(this)) stopSelf();
+        else if (indonesian != Lang.isIndonesian()) {
+            getSystemService(NotificationManager.class).notify(1, notification());
+        }
         return START_STICKY;
     }
 

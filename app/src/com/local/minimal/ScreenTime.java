@@ -226,19 +226,24 @@ final class ScreenTime {
         long m = ms / MINUTE;
         if (m < 1) return "<1m";
         if (m < 60) return m + "m";
-        return (m / 60) + "h " + String.format("%02dm", m % 60);
+        return (m / 60) + Lang.t("h ", "j ") + String.format("%02dm", m % 60);
     }
 
     static String dayLevel(long ms) {
-        if (ms >= DAY_HIGH) return "High";
-        if (ms >= DAY_MODERATE) return "Moderate";
-        return "Balanced";
+        if (ms >= DAY_HIGH) return Lang.t("High", "Tinggi");
+        if (ms >= DAY_MODERATE) return Lang.t("Moderate", "Sedang");
+        return Lang.t("Balanced", "Seimbang");
+    }
+
+    /** Whether an app's use per day earns the strongest tag. */
+    static boolean addictive(long ms) {
+        return ms >= APP_ADDICTIVE;
     }
 
     /** "Addictive", "Heavy" or "" for a single app's use per day. */
     static String appLevel(long ms) {
-        if (ms >= APP_ADDICTIVE) return "Addictive";
-        if (ms >= APP_HEAVY) return "Heavy";
+        if (ms >= APP_ADDICTIVE) return Lang.t("Addictive", "Candu");
+        if (ms >= APP_HEAVY) return Lang.t("Heavy", "Berat");
         return "";
     }
 
@@ -248,7 +253,7 @@ final class ScreenTime {
      * average lets the reader compare.
      */
     static String average(Report r) {
-        return r.weekAverage > 0 ? "Avg " + duration(r.weekAverage) : "";
+        return r.weekAverage > 0 ? Lang.t("Avg ", "Rata-rata ") + duration(r.weekAverage) : "";
     }
 
     static Intent accessSettings() {

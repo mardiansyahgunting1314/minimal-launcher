@@ -71,7 +71,7 @@ final class Events {
                 }
                 if (end <= from || begin >= to) continue;
                 String title = q.getString(1);
-                if (title == null || title.trim().isEmpty()) title = "(No title)";
+                if (title == null || title.trim().isEmpty()) title = Lang.t("(No title)", "(Tanpa judul)");
                 out.add(new Event(q.getLong(0), title, begin, end, allDay));
             }
         } catch (RuntimeException e) {
@@ -91,7 +91,7 @@ final class Events {
 
     /** "All day" or "09:00 – 10:30" in the device's 12/24-hour format. */
     static String time(Context c, Event e) {
-        if (e.allDay) return "All day";
+        if (e.allDay) return Lang.t("All day", "Seharian");
         java.text.DateFormat f = DateFormat.getTimeFormat(c);
         return f.format(e.begin) + " – " + f.format(e.end);
     }
@@ -104,7 +104,7 @@ final class Events {
         try {
             a.startActivity(i);
         } catch (android.content.ActivityNotFoundException ex) {
-            Toast.makeText(a, "No calendar app installed", Toast.LENGTH_SHORT).show();
+            Toast.makeText(a, Lang.t("No calendar app installed", "Tidak ada aplikasi kalender"), Toast.LENGTH_SHORT).show();
         }
     }
 }

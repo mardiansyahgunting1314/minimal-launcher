@@ -112,6 +112,12 @@ final class Sheet {
         return this;
     }
 
+    /** Runs once the sheet is gone, however it was closed. */
+    Sheet onDismiss(Runnable action) {
+        dialog.setOnDismissListener(d -> action.run());
+        return this;
+    }
+
     void dismiss() {
         dialog.dismiss();
     }

@@ -82,7 +82,8 @@ public class MainActivity extends Activity {
     private static final int REQUEST_CALENDAR = 1;
     private static final int REQUEST_HOME = 2;
     private static final int DAY = 0, WEEK = 1, MONTH = 2;
-    private static final String CREDIT = "Aplikasi ini dibuat oleh Mardiansyah Gunting";
+    private static final String KEY_INTRO_SEEN = "intro_seen";
+    private static final String AUTHOR_URL = "https://github.com/mardiansyahgunting1314";
 
     private static final int WHITE = Ui.WHITE;
     private static final int MUTED = Ui.MUTED;
@@ -117,6 +118,8 @@ public class MainActivity extends Activity {
     private EditText search;
     private ListView list;
     private AppAdapter adapter;
+    /** The first-start sheet while it is open. */
+    private Sheet intro;
     private GestureDetector homeGestures;
     private GestureDetector drawerGestures;
 
@@ -136,6 +139,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        Lang.apply(this);
         Configuration cfg = getResources().getConfiguration();
         tablet = cfg.smallestScreenWidthDp >= 600;
         wide = tablet && cfg.screenWidthDp > cfg.screenHeightDp;
@@ -166,6 +170,7 @@ public class MainActivity extends Activity {
         showHomeCalendar();
         refreshScreenTime();
         LockService.start(this);
+        showIntroOnce();
     }
 
     @Override
@@ -180,6 +185,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        if (intro != null) intro.dismiss();
         closeDrawer(false);
     }
 
@@ -250,7 +256,7 @@ public class MainActivity extends Activity {
         pinsView = new LinearLayout(this);
         pinsView.setOrientation(LinearLayout.VERTICAL);
 
-        TextView hint = text("Swipe up for apps", 11, 500, FAINT);
+        TextView hint = text(Lang.t("Swipe up for apps", "Geser ke atas untuk aplikasi"), 11, 500, FAINT);
         hint.setAllCaps(true);
         hint.setLetterSpacing(0.18f);
         hint.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -319,7 +325,7 @@ public class MainActivity extends Activity {
         drawer.setClickable(true);
 
         search = new EditText(this);
-        search.setHint("Search apps");
+        search.setHint(Lang.t("Search apps", "Cari aplikasi"));
         search.setHintTextColor(FAINT);
         styleText(search, tablet ? 26 : 22, 300, WHITE);
         search.setBackground(null);
@@ -415,12 +421,12 @@ public class MainActivity extends Activity {
 
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
-        head.addView(Ui.label(this, "Screen time"), Ui.weight(1f));
+        head.addView(Ui.label(this, Lang.t("Screen time", "Waktu layar")), Ui.weight(1f));
         if (r != null) head.addView(periodToggle(week, this::setWeekView));
         screenTimeView.addView(head, matchWidth());
 
         if (r == null) {
-            TextView ask = text("Tap to turn on usage access", 15, 400, MUTED);
+            TextView ask = text(Lang.t("Tap to turn on usage access", "Ketuk untuk mengaktifkan akses penggunaan"), 15, 400, MUTED);
             ask.setPadding(0, dp(8), 0, 0);
             screenTimeView.addView(ask);
             screenTimeView.setOnClickListener(v -> startActivity(ScreenTime.accessSettings()));
@@ -448,7 +454,7 @@ public class MainActivity extends Activity {
     private static String summary(ScreenTime.Report r, boolean week) {
         if (week) {
             long perDay = r.week / ScreenTime.WEEK_DAYS;
-            return "Avg " + ScreenTime.duration(perDay) + "/day  ·  " + ScreenTime.dayLevel(perDay);
+            return Lang.t("Avg ", "Rata-rata ") + ScreenTime.duration(perDay) + Lang.t("/day  ·  ", "/hari  ·  ") + ScreenTime.dayLevel(perDay);
         }
         String s = ScreenTime.dayLevel(r.today);
         String avg = ScreenTime.average(r);
@@ -457,7 +463,7 @@ public class MainActivity extends Activity {
 
     /** "DAY  WEEK": the chosen period is white, the other faint. */
     private View periodToggle(boolean week, java.util.function.Consumer<Boolean> onChange) {
-        return toggle(new String[] {"Day", "Week"}, week ? 1 : 0, i -> onChange.accept(i == 1));
+        return toggle(new String[] {Lang.t("Day", "Hari"), Lang.t("Week", "Minggu")}, week ? 1 : 0, i -> onChange.accept(i == 1));
     }
 
     /** Spaced capitals side by side; the chosen one is white, the others faint. */
@@ -486,13 +492,14 @@ public class MainActivity extends Activity {
         name.setSingleLine(true);
         name.setEllipsize(TextUtils.TruncateAt.END);
         row.addView(name, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        String tag = ScreenTime.appLevel(week ? u.millis / ScreenTime.WEEK_DAYS : u.millis);
+        long perDay = week ? u.millis / ScreenTime.WEEK_DAYS : u.millis;
+        String tag = ScreenTime.appLevel(perDay);
         if (!tag.isEmpty()) {
             TextView t = text(tag, 10, 600, Color.BLACK);
             t.setAllCaps(true);
             t.setLetterSpacing(0.1f);
             t.setPadding(dp(6), dp(2), dp(6), dp(2));
-            t.setBackgroundColor(tag.equals("Addictive") ? WHITE : MUTED);
+            t.setBackgroundColor(ScreenTime.addictive(perDay) ? WHITE : MUTED);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             lp.rightMargin = dp(10);
@@ -504,7 +511,9 @@ public class MainActivity extends Activity {
 
     private void showScreenTimeDetails(ScreenTime.Report r) {
         boolean week = weekView();
-        Sheet sheet = new Sheet(this, week ? "Screen time · last 7 days" : "Screen time · today");
+        Sheet sheet = new Sheet(this, week
+            ? Lang.t("Screen time · last 7 days", "Waktu layar · 7 hari terakhir")
+            : Lang.t("Screen time · today", "Waktu layar · hari ini"));
 
         LinearLayout head = new LinearLayout(this);
         head.setGravity(Gravity.CENTER_VERTICAL);
@@ -524,11 +533,12 @@ public class MainActivity extends Activity {
         List<ScreenTime.AppUsage> apps = week ? r.weekApps : r.apps;
         int rows = Math.min(15, apps.size());
         for (int i = 0; i < rows; i++) sheet.view(usageRow(apps.get(i), 15, week));
-        if (rows == 0) sheet.view(text("No app use yet.", 15, 400, MUTED));
+        if (rows == 0) sheet.view(text(Lang.t("No app use yet.", "Belum ada aplikasi yang dipakai."), 15, 400, MUTED));
         sheet.note(week
-            ? "Tags use the average per day: Heavy 1h+, Addictive 2h+."
-            : "Heavy: 1h+ today. Addictive: 2h+ today.");
-        sheet.item("Usage access", null, null, () -> startActivity(ScreenTime.accessSettings()));
+            ? Lang.t("Tags use the average per day: Heavy 1h+, Addictive 2h+.",
+                "Tanda memakai rata-rata per hari: Berat 1j+, Candu 2j+.")
+            : Lang.t("Heavy: 1h+ today. Addictive: 2h+ today.", "Berat: 1j+ hari ini. Candu: 2j+ hari ini."));
+        sheet.item(Lang.t("Usage access", "Akses penggunaan"), null, null, () -> startActivity(ScreenTime.accessSettings()));
         sheet.show();
     }
 
@@ -560,7 +570,7 @@ public class MainActivity extends Activity {
         TextView title = Ui.label(this, rangeTitle(mode, anchor));
         title.setTextColor(MUTED);
         head.addView(title, Ui.weight(1f));
-        head.addView(toggle(new String[] {"Day", "Week", "Month"}, mode, m -> {
+        head.addView(toggle(new String[] {Lang.t("Day", "Hari"), Lang.t("Week", "Minggu"), Lang.t("Month", "Bulan")}, mode, m -> {
             sheet.dismiss();
             showCalendar(m, anchor);
         }));
@@ -580,9 +590,9 @@ public class MainActivity extends Activity {
 
         LinearLayout nav = new LinearLayout(this);
         nav.setPadding(0, dp(8), 0, 0);
-        TextView prev = Ui.label(this, "‹ Previous");
-        TextView next = Ui.label(this, "Next ›");
-        TextView today = Ui.label(this, "Today");
+        TextView prev = Ui.label(this, Lang.t("‹ Previous", "‹ Kembali"));
+        TextView next = Ui.label(this, Lang.t("Next ›", "Lanjut ›"));
+        TextView today = Ui.label(this, Lang.t("Today", "Hari ini"));
         next.setGravity(Gravity.END);
         today.setGravity(Gravity.CENTER_HORIZONTAL);
         for (TextView t : new TextView[] {prev, today, next}) {
@@ -596,14 +606,17 @@ public class MainActivity extends Activity {
         sheet.view(nav);
 
         if (!Events.hasAccess(this)) {
-            sheet.item("Show your events", "Allow access to the calendars on this device", null,
+            sheet.item(Lang.t("Show your events", "Tampilkan acara Anda"),
+                Lang.t("Allow access to the calendars on this device", "Izinkan akses ke kalender di perangkat ini"), null,
                 this::askCalendarAccess);
         } else if (events.isEmpty()) {
-            sheet.note(mode == DAY ? "No events this day." : mode == WEEK ? "No events this week." : "No events this month.");
+            sheet.note(mode == DAY ? Lang.t("No events this day.", "Tidak ada acara di hari ini.")
+                : mode == WEEK ? Lang.t("No events this week.", "Tidak ada acara di minggu ini.")
+                : Lang.t("No events this month.", "Tidak ada acara di bulan ini."));
         } else {
             addAgenda(sheet, events, range);
         }
-        sheet.item("Open calendar app", null, null, this::openCalendarApp);
+        sheet.item(Lang.t("Open calendar app", "Buka aplikasi kalender"), null, null, this::openCalendarApp);
         sheet.show();
     }
 
@@ -642,7 +655,7 @@ public class MainActivity extends Activity {
         boolean asked = prefs.getBoolean(KEY_ASKED_CALENDAR, false);
         if (asked && !shouldShowRequestPermissionRationale(android.Manifest.permission.READ_CALENDAR)) {
             // Denied for good: only the app's settings page can turn it on now.
-            Toast.makeText(this, "Allow Calendar under Permissions", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, Lang.t("Allow Calendar under Permissions", "Izinkan Kalender di bagian Izin"), Toast.LENGTH_LONG).show();
             startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 Uri.fromParts("package", getPackageName(), null)));
             return;
@@ -729,7 +742,7 @@ public class MainActivity extends Activity {
         try {
             startActivity(new Intent(Intent.ACTION_VIEW, today));
         } catch (android.content.ActivityNotFoundException e) {
-            Toast.makeText(this, "No calendar app installed", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.t("No calendar app installed", "Tidak ada aplikasi kalender"), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -737,27 +750,33 @@ public class MainActivity extends Activity {
 
     /** Long-press on the clock. */
     private void showSettings() {
-        new Sheet(this, "Launcher settings")
-            .item("Icon style", "Tap to switch",
-                colorIcons() ? "Color" : "Monochrome", () -> {
+        new Sheet(this, Lang.t("Launcher settings", "Pengaturan launcher"))
+            .item(Lang.t("Icon style", "Gaya ikon"), Lang.t("Tap to switch", "Ketuk untuk mengganti"),
+                colorIcons() ? Lang.t("Color", "Berwarna") : Lang.t("Monochrome", "Hitam putih"), () -> {
                     prefs.edit().putBoolean(KEY_COLOR_ICONS, !colorIcons()).apply();
                     iconCache.clear();
                     renderPins();
                     adapter.notifyDataSetChanged();
                 })
-            .item("Screen time period", null, weekView() ? "Week" : "Day",
+            .item(Lang.t("Screen time period", "Periode waktu layar"), null,
+                weekView() ? Lang.t("Week", "Minggu") : Lang.t("Day", "Hari"),
                 () -> setWeekView(!weekView()))
-            .item("Lock screen", "Clock and next events before you unlock",
-                LockService.enabled(this) ? "On" : "Off", this::toggleLockScreen)
-            .item("Always-on clock", "Screen saver while charging: choose Minimal clock", null,
+            .item(Lang.t("Lock screen", "Layar kunci"),
+                Lang.t("Clock and next events before you unlock", "Jam dan acara berikutnya sebelum membuka kunci"),
+                LockService.enabled(this) ? Lang.t("On", "Aktif") : Lang.t("Off", "Mati"), this::toggleLockScreen)
+            .item(Lang.t("Always-on clock", "Jam selalu tampil"),
+                Lang.t("Screen saver while charging: choose Minimal clock", "Screen saver saat mengisi daya: pilih Jam Minimal"), null,
                 this::openScreenSaverSettings)
-            .item("Essential apps", "Brave, F-Droid, FUTO Keyboard", null, this::showEssentials)
-            .item("Screen time access", null, null, () -> startActivity(ScreenTime.accessSettings()))
-            .item(isDefaultHome() ? "Default launcher" : "Set as default launcher",
-                isDefaultHome() ? "Minimal is your Home app" : "Use Minimal when you press Home",
+            .item(Lang.t("Essential apps", "Aplikasi pilihan"), "Brave, F-Droid, FUTO Keyboard", null, this::showEssentials)
+            .item(Lang.t("Screen time access", "Akses waktu layar"), null, null, () -> startActivity(ScreenTime.accessSettings()))
+            .item(isDefaultHome() ? Lang.t("Default launcher", "Launcher utama")
+                    : Lang.t("Set as default launcher", "Jadikan launcher utama"),
+                isDefaultHome() ? Lang.t("Minimal is your Home app", "Minimal adalah aplikasi Home Anda")
+                    : Lang.t("Use Minimal when you press Home", "Pakai Minimal saat menekan Home"),
                 isDefaultHome() ? "✓" : null, this::requestDefaultHome)
-            .item("About", null, null, this::showAbout)
-            .note(CREDIT)
+            .item(Lang.t("Language", "Bahasa"), null, languageName(Lang.choice(this)), this::showLanguages)
+            .item(Lang.t("About", "Tentang"), null, null, this::showAbout)
+            .note(credit())
             .show();
     }
 
@@ -768,14 +787,15 @@ public class MainActivity extends Activity {
     private void toggleLockScreen() {
         boolean on = !LockService.enabled(this);
         if (on && !Settings.canDrawOverlays(this)) {
-            Toast.makeText(this, "Allow Minimal to display over other apps, then turn Lock screen on again",
+            Toast.makeText(this, Lang.t("Allow Minimal to display over other apps, then turn Lock screen on again",
+                "Izinkan Minimal tampil di atas aplikasi lain, lalu aktifkan lagi Layar kunci"),
                 Toast.LENGTH_LONG).show();
             startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                 Uri.fromParts("package", getPackageName(), null)));
             return;
         }
         LockService.setEnabled(this, on);
-        Toast.makeText(this, on ? "Lock screen on" : "Lock screen off", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, on ? Lang.t("Lock screen on", "Layar kunci aktif") : Lang.t("Lock screen off", "Layar kunci mati"), Toast.LENGTH_SHORT).show();
     }
 
     /** Whether pressing Home opens Minimal. */
@@ -826,14 +846,14 @@ public class MainActivity extends Activity {
         // Some builds (Huawei among them) close the role dialog at once, or the user
         // dismissed it: offer the settings page, where the choice is always possible.
         if (!isDefaultHome()) openHomeSettings();
-        else Toast.makeText(this, "Minimal is now your Home app", Toast.LENGTH_SHORT).show();
+        else Toast.makeText(this, Lang.t("Minimal is now your Home app", "Minimal sekarang aplikasi Home Anda"), Toast.LENGTH_SHORT).show();
     }
 
     private void openScreenSaverSettings() {
         try {
             startActivity(new Intent(Settings.ACTION_DREAM_SETTINGS));
         } catch (android.content.ActivityNotFoundException e) {
-            Toast.makeText(this, "This device has no screen saver setting", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.t("This device has no screen saver setting", "Perangkat ini tidak punya pengaturan screen saver"), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -847,24 +867,93 @@ public class MainActivity extends Activity {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.addView(text("Minimal Launcher", 22, 300, WHITE));
-        box.addView(text("Version " + version, 13, 400, MUTED));
-        TextView credit = text(CREDIT, 16, 400, Ui.SOFT);
+        box.addView(text(Lang.t("Version ", "Versi ") + version, 13, 400, MUTED));
+        TextView credit = text(credit(), 16, 400, Ui.SOFT);
         credit.setPadding(0, dp(18), 0, dp(4));
         box.addView(credit);
-        box.addView(text("Open source under the MIT License. No ads, no tracking.", 13, 400, MUTED));
+        box.addView(text(Lang.t(
+            "Works offline: no internet, no login, no ads, no tracking. Open source (MIT).",
+            "Bekerja offline: tanpa internet, tanpa login, tanpa iklan, tanpa pelacakan. Open source (MIT)."),
+            13, 400, MUTED));
         box.setPadding(0, 0, 0, dp(8));
-        new Sheet(this, "About").view(box).show();
+        new Sheet(this, Lang.t("About", "Tentang")).view(box)
+            .item("GitHub", "github.com/mardiansyahgunting1314", "↗", this::openAuthorPage)
+            .show();
+    }
+
+    private static String credit() {
+        return Lang.t("Made by Mardiansyah Gunting", "Dibuat oleh Mardiansyah Gunting");
+    }
+
+    private void openAuthorPage() {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(AUTHOR_URL)));
+        } catch (android.content.ActivityNotFoundException e) {
+            Toast.makeText(this, Lang.t("No browser installed", "Tidak ada browser"), Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    /** Language names stay in their own language, so they can always be recognised. */
+    private static String languageName(String choice) {
+        if (choice.equals(Lang.INDONESIAN)) return "Indonesia";
+        if (choice.equals(Lang.ENGLISH)) return "English";
+        return Lang.t("Same as phone", "Ikuti ponsel");
+    }
+
+    private void showLanguages() {
+        String now = Lang.choice(this);
+        Sheet sheet = new Sheet(this, Lang.t("Language", "Bahasa"));
+        for (String choice : new String[] {Lang.AUTO, Lang.INDONESIAN, Lang.ENGLISH}) {
+            sheet.item(languageName(choice), null, choice.equals(now) ? "✓" : null, () -> {
+                Lang.choose(this, choice);
+                recreate();
+            });
+        }
+        sheet.show();
+    }
+
+    /**
+     * What Minimal is, once, on the first start. Any way of closing it counts as seen,
+     * the Home button included, so it never stands between the user and an app twice.
+     */
+    private void showIntroOnce() {
+        if (intro != null || prefs.getBoolean(KEY_INTRO_SEEN, false)) return;
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.addView(text(Lang.t("A calm home screen", "Layar utama yang tenang"), 22, 300, WHITE));
+        String[] points = {
+            Lang.t("Works offline, no internet", "Bekerja offline, tanpa internet"),
+            Lang.t("No login, no ads", "Tanpa login, tanpa iklan"),
+            Lang.t("Open source (MIT)", "Open source (MIT)"),
+        };
+        for (String point : points) {
+            TextView t = text(point, 15, 400, Ui.SOFT);
+            t.setPadding(0, dp(10), 0, 0);
+            box.addView(t);
+        }
+        TextView tip = text(Lang.t("Swipe up for your apps. Long-press the clock for settings and language.",
+            "Geser ke atas untuk aplikasi. Tekan lama jam untuk pengaturan dan bahasa."), 13, 400, MUTED);
+        tip.setPadding(0, dp(16), 0, dp(12));
+        box.addView(tip);
+        intro = new Sheet(this, "Minimal Launcher").view(box)
+            .item(Lang.t("Start", "Mulai"), () -> { })
+            .onDismiss(() -> {
+                intro = null;
+                prefs.edit().putBoolean(KEY_INTRO_SEEN, true).apply();
+            });
+        intro.show();
     }
 
     /** Brave, F-Droid and FUTO Keyboard: installed ones open, missing ones go to their download page. */
     private void showEssentials() {
-        Sheet sheet = new Sheet(this, "Essential apps");
+        Sheet sheet = new Sheet(this, Lang.t("Essential apps", "Aplikasi pilihan"));
         for (Essentials.Item item : Essentials.ITEMS) {
             boolean have = Essentials.installed(this, item);
-            sheet.item(item.name, item.description, have ? "OPEN" : "GET",
+            sheet.item(item.name, item.description(), have ? Lang.t("OPEN", "BUKA") : Lang.t("GET", "UNDUH"),
                 () -> Essentials.open(this, item));
         }
-        sheet.note("Android lets apps install other apps only with your confirmation.");
+        sheet.note(Lang.t("Android lets apps install other apps only with your confirmation.",
+            "Android hanya mengizinkan pemasangan aplikasi lain dengan persetujuan Anda."));
         sheet.show();
     }
 
@@ -1110,7 +1199,7 @@ public class MainActivity extends Activity {
         if (ids.remove(id)) {
             savePins(ids);
         } else if (ids.size() >= MAX_PINS) {
-            Toast.makeText(this, "Home holds up to " + MAX_PINS + " apps", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.t("Home holds up to ", "Home memuat paling banyak ") + MAX_PINS + Lang.t(" apps", " aplikasi"), Toast.LENGTH_SHORT).show();
             return;
         } else {
             ids.add(id);
@@ -1123,10 +1212,10 @@ public class MainActivity extends Activity {
         boolean pinned = pinIds().contains(app.component.flattenToString());
         String pkg = app.component.getPackageName();
         new Sheet(this, app.label)
-            .item(pinned ? "Remove from Home" : "Add to Home", () -> togglePin(app))
-            .item("App info", () -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            .item(pinned ? Lang.t("Remove from Home", "Hapus dari Home") : Lang.t("Add to Home", "Tambah ke Home"), () -> togglePin(app))
+            .item(Lang.t("App info", "Info aplikasi"), () -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 Uri.fromParts("package", pkg, null))))
-            .item("Uninstall", () -> startActivity(new Intent(Intent.ACTION_DELETE,
+            .item(Lang.t("Uninstall", "Copot pemasangan"), () -> startActivity(new Intent(Intent.ACTION_DELETE,
                 Uri.fromParts("package", pkg, null))))
             .show();
     }
@@ -1139,7 +1228,7 @@ public class MainActivity extends Activity {
         try {
             startActivity(i);
         } catch (Exception e) {
-            Toast.makeText(this, "Can't open " + app.label, Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Lang.t("Can't open ", "Tidak bisa membuka ") + app.label, Toast.LENGTH_SHORT).show();
             loadApps();
         }
     }

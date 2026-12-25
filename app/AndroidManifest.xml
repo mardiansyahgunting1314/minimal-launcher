@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.local.minimal"
-    android:versionCode="6"
-    android:versionName="1.5.0">
+    android:versionCode="7"
+    android:versionName="1.6.0">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
 
@@ -29,8 +29,9 @@
     </queries>
 
     <application
+        android:name=".LauncherApp"
         android:label="Minimal"
-        android:icon="@drawable/ic_launcher"
+        android:icon="@mipmap/ic_launcher"
         android:allowBackup="true">
         <activity
             android:name=".MainActivity"
@@ -82,7 +83,7 @@
         <service
             android:name=".ClockDream"
             android:exported="true"
-            android:label="Minimal clock"
+            android:label="@string/clock_label"
             android:permission="android.permission.BIND_DREAM_SERVICE">
             <intent-filter>
                 <action android:name="android.service.dreams.DreamService" />
