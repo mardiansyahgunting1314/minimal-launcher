@@ -184,6 +184,7 @@ app/
     ClockDream.java                   always-on clock as the screen saver
     Sheet.java                        the bottom sheet every menu uses
     Lang.java                         Indonesian and English, the chosen language
+    DateText.java                     the date above the clock, in that language
     LauncherApp.java                  applies the language before anything starts
     Ui.java                           shared colours, type and sizes
     IconRenderer.java                 coloured and black-and-white icons

@@ -21,9 +21,7 @@ final class ClockFace extends LinearLayout {
         setOrientation(VERTICAL);
         boolean tablet = Ui.tablet(c);
 
-        TextClock date = new TextClock(c);
-        date.setFormat24Hour("EEEE, d MMMM");
-        date.setFormat12Hour("EEEE, d MMMM");
+        TextClock date = new DateText(c);
         Ui.style(date, tablet ? 15 : 13, 500, Ui.MUTED);
         date.setAllCaps(true);
         date.setLetterSpacing(0.14f);

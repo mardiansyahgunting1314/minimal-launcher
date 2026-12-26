@@ -14,12 +14,18 @@ final class Lang {
     static final String AUTO = "", ENGLISH = "en", INDONESIAN = "id";
     private static final String KEY = "language";
     private static boolean indonesian;
+    private static Locale locale = Locale.getDefault();
 
     private Lang() {}
 
     /** The text in the current language. */
     static String t(String english, String indonesianText) {
         return indonesian ? indonesianText : english;
+    }
+
+    /** For dates: the current language with the phone's region. */
+    static Locale locale() {
+        return locale;
     }
 
     static boolean isIndonesian() {
@@ -37,9 +43,8 @@ final class Lang {
     }
 
     /**
-     * Sets the language for the process, dates and clocks included. The phone's region is
-     * kept, so the week still starts on the same day. Android resets the default locale
-     * on a configuration change: call again then.
+     * Works out the language from the choice and the phone. Kept apart from the default
+     * locale, which Android resets to the phone's language whenever it likes.
      */
     static void apply(Context c) {
         Locale phone = Resources.getSystem().getConfiguration().getLocales().get(0);
@@ -48,8 +53,8 @@ final class Lang {
         indonesian = choice.equals(AUTO) ? phoneIndonesian : choice.equals(INDONESIAN);
         String language = indonesian ? INDONESIAN : ENGLISH;
         boolean same = indonesian ? phoneIndonesian : phone.getLanguage().equals(ENGLISH);
-        Locale.setDefault(same ? phone : new Locale.Builder()
-            .setLanguageTag(phone.toLanguageTag()).setLanguage(language).setScript("").build());
+        locale = same ? phone : new Locale.Builder()
+            .setLanguageTag(phone.toLanguageTag()).setLanguage(language).setScript("").build();
     }
 
     /** Java used the old code "in" for Indonesian before version 17. */

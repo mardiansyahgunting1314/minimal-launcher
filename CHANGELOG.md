@@ -22,6 +22,11 @@ and settings start fresh. Later versions update normally.
   version, and follows the wallpaper colours with themed icons on Android 13+.
 - The lock screen notification has its own flat icon.
 
+### Fixed
+- After a phone-sized screen became tablet-sized, such as when a foldable opens, the
+  launcher stayed locked to portrait in a narrow column. It now switches to the tablet
+  layout and rotates.
+
 ## [1.5.0] - 2026-12-13
 
 ### Added

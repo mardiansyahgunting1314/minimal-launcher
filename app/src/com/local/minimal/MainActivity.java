@@ -11,6 +11,7 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.BitmapDrawable;
@@ -143,7 +144,11 @@ public class MainActivity extends Activity {
         Configuration cfg = getResources().getConfiguration();
         tablet = cfg.smallestScreenWidthDp >= 600;
         wide = tablet && cfg.screenWidthDp > cfg.screenHeightDp;
-        if (!tablet) setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
+        // Decided by the screen, not this window: locked to portrait on an unfolded phone, the
+        // window itself would be phone-sized and never get out of the lock again.
+        boolean phone = Resources.getSystem().getConfiguration().smallestScreenWidthDp < 600;
+        setRequestedOrientation(phone ? ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
 
         prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         setupWindow();
@@ -292,9 +297,7 @@ public class MainActivity extends Activity {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
 
-        TextClock date = new TextClock(this);
-        date.setFormat24Hour("EEEE, d MMMM");
-        date.setFormat12Hour("EEEE, d MMMM");
+        TextClock date = new DateText(this);
         styleText(date, tablet ? 15 : 13, 500, MUTED);
         date.setAllCaps(true);
         date.setLetterSpacing(0.14f);
@@ -590,8 +593,8 @@ public class MainActivity extends Activity {
 
         LinearLayout nav = new LinearLayout(this);
         nav.setPadding(0, dp(8), 0, 0);
-        TextView prev = Ui.label(this, Lang.t("‹ Previous", "‹ Kembali"));
-        TextView next = Ui.label(this, Lang.t("Next ›", "Lanjut ›"));
+        TextView prev = Ui.label(this, Lang.t("‹ Previous", "‹ Sebelumnya"));
+        TextView next = Ui.label(this, Lang.t("Next ›", "Berikutnya ›"));
         TextView today = Ui.label(this, Lang.t("Today", "Hari ini"));
         next.setGravity(Gravity.END);
         today.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -625,7 +628,7 @@ public class MainActivity extends Activity {
      * the period includes today, the list starts at today.
      */
     private void addAgenda(Sheet sheet, List<Events.Event> events, Calendar[] range) {
-        java.text.SimpleDateFormat dayName = new java.text.SimpleDateFormat("EEEE, d MMMM", Locale.getDefault());
+        java.text.SimpleDateFormat dayName = new java.text.SimpleDateFormat("EEEE, d MMMM", Lang.locale());
         // A period that includes today lists from today on: past days are rarely wanted.
         Calendar day = (Calendar) range[0].clone();
         Calendar today = range(DAY, Calendar.getInstance())[0];
@@ -697,7 +700,7 @@ public class MainActivity extends Activity {
 
     /** "Sunday, 13 December", "7 – 13 Dec 2026" or "December 2026". */
     private static String rangeTitle(int mode, Calendar anchor) {
-        Locale l = Locale.getDefault();
+        Locale l = Lang.locale();
         if (mode == DAY) return new java.text.SimpleDateFormat("EEEE, d MMMM yyyy", l).format(anchor.getTime());
         if (mode == MONTH) return new java.text.SimpleDateFormat("MMMM yyyy", l).format(anchor.getTime());
         Calendar[] r = range(WEEK, anchor);
