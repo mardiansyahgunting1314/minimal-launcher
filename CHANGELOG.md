@@ -4,6 +4,29 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the
 project uses [Semantic Versioning](https://semver.org/).
 
+## [1.6.0] - 2026-12-26
+
+**This version is signed with a new key, because the old one was lost. Uninstall Minimal
+first, then install 1.6.0:** Android does not install it over 1.5.0 or older. Pinned apps
+and settings start fresh. Later versions update normally.
+
+### Added
+- Indonesian and English for all text, dates included. Follows the phone (Indonesian if
+  the phone is, English otherwise) until a language is chosen in Launcher settings.
+- A short introduction on the first start: offline, no internet, no login, open source.
+  It is shown once; Start, Back, Home or a tap outside closes it.
+- About links to the author's GitHub page.
+
+### Changed
+- The app icon is adaptive, so it fills the launcher's shape on every supported Android
+  version, and follows the wallpaper colours with themed icons on Android 13+.
+- The lock screen notification has its own flat icon.
+
+### Fixed
+- After a phone-sized screen became tablet-sized, such as when a foldable opens, the
+  launcher stayed locked to portrait in a narrow column. It now switches to the tablet
+  layout and rotates.
+
 ## [1.5.0] - 2026-12-13
 
 ### Added
@@ -90,6 +113,8 @@ project uses [Semantic Versioning](https://semver.org/).
 - Searchable A–Z app list opened by swiping up.
 - Swipe down for notifications; long-press menu to pin, inspect or uninstall apps.
 
+[1.6.0]: https://github.com/mardiansyahgunting1314/minimal-launcher/releases/tag/v1.6.0
+[1.5.0]: https://github.com/mardiansyahgunting1314/minimal-launcher/releases/tag/v1.5.0
 [1.4.0]: https://github.com/mardiansyah-gunting/android-launcher/releases/tag/v1.4.0
 [1.3.0]: https://github.com/mardiansyah-gunting/android-launcher/releases/tag/v1.3.0
 [1.2.0]: https://github.com/mardiansyah-gunting/android-launcher/releases/tag/v1.2.0

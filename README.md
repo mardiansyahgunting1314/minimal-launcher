@@ -5,7 +5,7 @@ less: the date, a large clock, a calendar, how much you have used your phone tod
 this week, and a few pinned apps on black. Swipe up and the
 keyboard is already open: type a few letters and press Enter to start an app.
 
-No ads, no tracking, no network access, no dependencies. About 30 KB.
+No ads, no tracking, no network access, no dependencies. About 60 KB.
 
 <p align="center">
   <img src="docs/screenshots/home.png" width="240" alt="Home screen with clock, screen time and pinned apps">
@@ -20,6 +20,13 @@ No ads, no tracking, no network access, no dependencies. About 30 KB.
 <p align="center">
   <img src="docs/screenshots/tablet-landscape.png" width="496" alt="Tablet in landscape: clock and screen time left, apps right">
 </p>
+
+## Updating from 1.5.0 or older
+
+Version 1.6.0 is signed with a new key, because the old one was lost. Android does not
+install it over an older version: **uninstall Minimal first, then install 1.6.0**. Pinned
+apps and settings start fresh, and usage access, calendar access and *Display over other
+apps* must be allowed again. Later versions update normally.
 
 ## Features
 
@@ -43,6 +50,8 @@ No ads, no tracking, no network access, no dependencies. About 30 KB.
 - **Icons**: the apps' own colours in a uniform circle, or flat white glyphs.
 - **Phones and tablets**: phones stay in portrait. Tablets rotate, keep text to a
   readable width, and in landscape put the clock and screen time beside the apps.
+- **Indonesian and English**: follows the phone (Indonesian if the phone is, English
+  otherwise) until you choose a language in Launcher settings.
 - **Essential apps**: shows whether Brave, F-Droid and FUTO Keyboard are installed and
   opens them, or their official download page.
 
@@ -61,7 +70,7 @@ No ads, no tracking, no network access, no dependencies. About 30 KB.
 | Long-press an app | Add to / remove from Home, App info, Uninstall |
 
 **Launcher settings**: icon style, screen time period, lock screen, always-on clock,
-essential apps, screen time access, set as default launcher, about. Menus open as one consistent bottom sheet.
+essential apps, screen time access, set as default launcher, language, about. Menus open as one consistent bottom sheet.
 
 ## Set up a device
 
@@ -161,7 +170,9 @@ the Home screen asks for when it is missing. The data never leaves the device.
 ```
 app/
   AndroidManifest.xml
-  res/drawable/ic_launcher.xml        app icon (vector)
+  res/mipmap/ic_launcher.xml          adaptive app icon, themed on Android 13+
+  res/drawable/                       icon foreground and notification icon (vectors)
+  res/values, res/values-in           icon colour, screen saver name
   src/com/local/minimal/
     MainActivity.java                 home screen, app list, gestures, settings
     ScreenTime.java                   usage events -> per-app time per day and week
@@ -172,6 +183,9 @@ app/
     LockService.java                  opens it when the screen turns off
     ClockDream.java                   always-on clock as the screen saver
     Sheet.java                        the bottom sheet every menu uses
+    Lang.java                         Indonesian and English, the chosen language
+    DateText.java                     the date above the clock, in that language
+    LauncherApp.java                  applies the language before anything starts
     Ui.java                           shared colours, type and sizes
     IconRenderer.java                 coloured and black-and-white icons
     Essentials.java                   Brave, F-Droid, FUTO Keyboard: status and links
@@ -197,10 +211,12 @@ Without them CI signs with a throwaway debug key.
 
 ## Privacy
 
-Permissions: `EXPAND_STATUS_BAR` to open notifications, and `PACKAGE_USAGE_STATS`
-(granted by you) for screen time. No internet permission; nothing is collected or
+Works offline, without a login. Permissions: `EXPAND_STATUS_BAR` to open notifications;
+granted by you, `PACKAGE_USAGE_STATS` for screen time, `READ_CALENDAR` for events and
+`SYSTEM_ALERT_WINDOW` for the lock screen; and `FOREGROUND_SERVICE`,
+`FOREGROUND_SERVICE_SPECIAL_USE` and `RECEIVE_BOOT_COMPLETED` to keep the lock screen running. No internet permission; nothing is collected or
 sent. Pinned apps and settings live in the app's private storage.
 
 ## License
 
-[MIT](LICENSE). Made by Mardiansyah Gunting.
+[MIT](LICENSE). Made by [Mardiansyah Gunting](https://github.com/mardiansyahgunting1314).

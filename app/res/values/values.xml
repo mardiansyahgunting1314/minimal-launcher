@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only what Android itself reads from the manifest; all other text is in the code (Lang). -->
+<resources>
+    <color name="icon_background">#111111</color>
+    <string name="clock_label">Minimal clock</string>
+</resources>

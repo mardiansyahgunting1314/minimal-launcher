@@ -10,7 +10,6 @@ import android.widget.TextView;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 import java.util.Collections;
-import java.util.Locale;
 import java.util.Set;
 
 /**
@@ -64,7 +63,7 @@ final class CalendarView extends LinearLayout {
             day.set(Calendar.DAY_OF_MONTH, 1);
             if (title) {
                 TextView t = Ui.label(getContext(),
-                    new SimpleDateFormat("MMMM yyyy", Locale.getDefault()).format(day.getTime()));
+                    new SimpleDateFormat("MMMM yyyy", Lang.locale()).format(day.getTime()));
                 t.setTextColor(Ui.MUTED);
                 t.setPadding(0, 0, 0, Ui.dp(getContext(), 8));
                 addView(t);
@@ -98,7 +97,7 @@ final class CalendarView extends LinearLayout {
 
     private LinearLayout weekdayRow(Calendar day) {
         LinearLayout row = new LinearLayout(getContext());
-        SimpleDateFormat f = new SimpleDateFormat("EEEEE", Locale.getDefault());
+        SimpleDateFormat f = new SimpleDateFormat("EEEEE", Lang.locale());
         for (int i = 0; i < 7; i++) {
             TextView t = Ui.text(getContext(), f.format(day.getTime()), 11, 500, Ui.FAINT);
             t.setGravity(Gravity.CENTER);
